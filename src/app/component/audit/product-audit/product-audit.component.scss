@@ -307,3 +307,16 @@ h2 {
     }
   }
 }
+
+.audit-val-column {
+  min-width: 180px;
+  max-width: 250px;
+}
+
+.audit-value-truncate {
+  display: block;
+  max-width: 250px;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}

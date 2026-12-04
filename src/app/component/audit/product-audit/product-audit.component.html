@@ -185,16 +185,16 @@
                 </span>
             </td>
 
-            <td>
-                <span class="old-value">
-                  {{ audit.old_value ?? '-' }}
-                </span>
+            <td class="audit-val-column">
+              <span class="audit-value-truncate" [title]="audit.old_value ?? '-'">
+                {{ audit.old_value ?? '-' }}
+              </span>
             </td>
 
-            <td>
-                <span class="new-value">
-                  {{ audit.new_value ?? '-' }}
-                </span>
+            <td class="audit-val-column">
+              <span class="audit-value-truncate" [title]="audit.new_value ?? '-'">
+                {{ audit.new_value ?? '-' }}
+              </span>
             </td>
 
             <td>

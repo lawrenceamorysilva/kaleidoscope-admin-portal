@@ -93,9 +93,9 @@ h2 {
 }
 
 // Sticky audit table column headings
-.table-responsive thead th {
+.audit-history-table thead th {
   position: sticky;
-  top: 60px;
+  top: 5px;
   z-index: 5;
   background-color: #f8f9fa;
 }
@@ -142,6 +142,14 @@ h2 {
 
 // Dark mode
 @media (prefers-color-scheme: dark) {
+
+  .audit-history-sticky {
+    background-color: #1e1e1e;
+  }
+
+  .audit-history-table thead th {
+    background-color: #262626;
+  }
 
   .container-fluid {
     color: #e0e0e0;
@@ -248,4 +256,18 @@ h2 {
   height: 1px;
   visibility: hidden;
   pointer-events: none;
+}
+
+
+.audit-val-column {
+  min-width: 180px;
+  max-width: 250px;
+}
+
+.audit-value-truncate {
+  display: block;
+  max-width: 250px;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
 }
