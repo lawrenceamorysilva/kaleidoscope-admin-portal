@@ -1,0 +1,362 @@
+
+<div class="container-fluid py-4">
+
+  <!-- Page Header -->
+  <div class="d-flex justify-content-between align-items-center mb-4">
+    <div>
+      <h2 class="card-title text-left mb-4 kiwi">Neto Sync & Audit</h2>
+      <p class="text-muted mb-0">
+        Monitor product synchronization and review audit activity.
+      </p>
+    </div>
+
+    <div class="d-flex gap-2">
+      <a routerLink="/sku-audit" class="btn btn-primary">
+        <i class="bi bi-search me-1"></i>
+        Search Product Audit
+      </a>
+
+      <button
+        class="btn btn-outline-primary"
+        (click)="loadSummary(); loadSyncRuns()"
+        [disabled]="loadingSummary || loadingRuns"
+      >
+        <i class="bi bi-arrow-clockwise me-1"></i>
+        Refresh
+      </button>
+    </div>
+  </div>
+
+  <!-- Summary Error -->
+  <div class="alert alert-danger" *ngIf="summaryError">
+    {{ summaryError }}
+    <button class="btn btn-sm btn-outline-danger ms-2" (click)="loadSummary()">
+      Retry
+    </button>
+  </div>
+
+  <!-- SYNC HISTORY VIEW -->
+  <div class="card shadow-sm" *ngIf="selectedRunId === null">
+
+    <div class="card-header d-flex justify-content-between align-items-center">
+      <h5 class="mb-0">Recent Sync History</h5>
+
+      <span class="badge bg-secondary">
+        {{ syncRuns.length }} runs
+      </span>
+    </div>
+
+    <div class="card-body p-0">
+
+      <div class="p-4 text-center" *ngIf="loadingRuns">
+        <div class="spinner-border spinner-border-sm text-primary"></div>
+        <span class="ms-2">Loading sync history...</span>
+      </div>
+
+      <div class="alert alert-danger m-3" *ngIf="runsError">
+        {{ runsError }}
+        <button class="btn btn-sm btn-outline-danger ms-2" (click)="loadSyncRuns()">
+          Retry
+        </button>
+      </div>
+
+      <div class="table-responsive" *ngIf="!loadingRuns && !runsError">
+        <table class="table table-hover align-middle mb-0">
+          <thead>
+          <tr>
+            <th>Run ID</th>
+            <th>Date Started</th>
+            <th>Date Finished</th>
+            <th>Status</th>
+            <th class="text-end">Dropship Products Received</th>
+            <th class="text-end">Inserted</th>
+            <th class="text-end">Updated</th>
+            <th class="text-end">Unchanged</th>
+            <th class="text-end">Skipped</th>
+            <th class="text-end">Failed</th>
+            <th class="text-center">Action</th>
+          </tr>
+          </thead>
+
+          <tbody>
+          <tr *ngFor="let run of syncRuns">
+            <td>#{{ run.id }}</td>
+            <td>{{ run.started_at | date:"dd MMM yyyy h:mm a" }}</td>
+            <td>{{ run.finished_at ? (run.finished_at | date:"dd MMM yyyy h:mm a") : '-' }}</td>
+            <td>
+                <span
+                  class="badge"
+                  [ngClass]="{
+                    'bg-success': run.status === 'completed',
+                    'bg-warning text-dark': run.status === 'running',
+                    'bg-danger': run.status === 'failed'
+                  }"
+                >
+                  {{ run.status }}
+                </span>
+            </td>
+            <td class="text-end">{{ run.dso_items_received | number }}</td>
+            <td class="text-end">{{ run.dso_inserted | number }}</td>
+            <td class="text-end">{{ run.dso_updated | number }}</td>
+            <td class="text-end">{{ run.dso_unchanged | number }}</td>
+            <td class="text-end">{{ run.dso_skipped | number }}</td>
+            <td class="text-end">{{ run.dso_failed | number }}</td>
+            <td class="text-center">
+              <button
+                class="btn btn-sm btn-outline-primary"
+                (click)="viewRun(run.id)"
+              >
+                View
+              </button>
+            </td>
+          </tr>
+
+          <tr *ngIf="syncRuns.length === 0">
+            <td colspan="11" class="text-center text-muted py-4">
+              No synchronization history found.
+            </td>
+          </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <!-- SELECTED SYNC RUN DETAIL VIEW -->
+  <div class="card shadow-sm" *ngIf="selectedRunId !== null">
+
+    <div class="card-header d-flex justify-content-between align-items-center">
+      <h5 class="mb-0">
+        Sync Run #{{ runDetails?.id || selectedRunId }} - Audit Details
+      </h5>
+
+      <button
+        class="btn btn-sm btn-outline-primary"
+        (click)="backToSyncRuns()"
+      >
+        <i class="bi bi-arrow-left me-1"></i>
+        Back to Sync History
+      </button>
+    </div>
+
+    <!-- Loading -->
+    <div class="card-body text-center py-4" *ngIf="loadingRunAudits && !runDetails">
+      <div class="spinner-border spinner-border-sm text-primary"></div>
+      <span class="ms-2">Loading sync run details...</span>
+    </div>
+
+    <!-- Run Summary -->
+    <div class="card-body" *ngIf="runDetails">
+
+      <h6 class="mb-3">Sync Run Summary</h6>
+
+      <div class="row g-3 mb-4">
+
+        <div class="col-md-4">
+          <div class="p-3 border rounded h-100">
+            <small class="text-muted d-block">Date Started</small>
+            <strong>{{ runDetails.started_at | date:"dd MMM yyyy h:mm a" }}</strong>
+          </div>
+        </div>
+
+        <div class="col-md-4">
+          <div class="p-3 border rounded h-100">
+            <small class="text-muted d-block">Date Finished</small>
+            <strong>
+              {{ runDetails.finished_at ? (runDetails.finished_at | date:"dd MMM yyyy h:mm a") : '-' }}
+            </strong>
+          </div>
+        </div>
+
+        <div class="col-md-4">
+          <div class="p-3 border rounded h-100">
+            <small class="text-muted d-block">Status</small>
+            <span
+              class="badge"
+              [ngClass]="{
+                'bg-success': runDetails.status === 'completed',
+                'bg-warning text-dark': runDetails.status === 'running',
+                'bg-danger': runDetails.status === 'failed'
+              }"
+            >
+              {{ runDetails.status }}
+            </span>
+          </div>
+        </div>
+
+        <div class="col-md-4">
+          <div class="p-3 border rounded h-100">
+            <small class="text-muted d-block">Dropship Products Received</small>
+            <strong>{{ runDetails.dso_items_received | number }}</strong>
+          </div>
+        </div>
+
+        <div class="col-md-4">
+          <div class="p-3 border rounded h-100">
+            <small class="text-muted d-block">Inserted</small>
+            <strong>{{ runDetails.dso_inserted | number }}</strong>
+          </div>
+        </div>
+
+        <div class="col-md-4">
+          <div class="p-3 border rounded h-100">
+            <small class="text-muted d-block">Updated</small>
+            <strong>{{ runDetails.dso_updated | number }}</strong>
+          </div>
+        </div>
+
+        <div class="col-md-4">
+          <div class="p-3 border rounded h-100">
+            <small class="text-muted d-block">Unchanged</small>
+            <strong>{{ runDetails.dso_unchanged | number }}</strong>
+          </div>
+        </div>
+
+        <div class="col-md-4">
+          <div class="p-3 border rounded h-100">
+            <small class="text-muted d-block">Skipped</small>
+            <strong>{{ runDetails.dso_skipped | number }}</strong>
+          </div>
+        </div>
+
+        <div class="col-md-4">
+          <div class="p-3 border rounded h-100">
+            <small class="text-muted d-block">Failed</small>
+            <strong>{{ runDetails.dso_failed | number }}</strong>
+          </div>
+        </div>
+
+      </div>
+
+
+      <hr>
+
+      <!-- Sticky Audit History Header -->
+      <div class="audit-history-sticky">
+
+        <div class="d-flex justify-content-between align-items-center mb-3">
+          <h6 class="mb-0">Audit History</h6>
+
+          <span class="badge bg-secondary">
+      {{ runTotalRecords | number }} records
+    </span>
+        </div>
+
+        <!-- Pagination -->
+        <!--<div
+          class="d-flex justify-content-end align-items-center gap-2 mb-3"
+          *ngIf="runTotalRecords > 0"
+        >
+          <small class="text-muted me-2">
+            Page {{ runCurrentPage }} of {{ runLastPage }}
+          </small>
+
+          <button
+            class="btn btn-sm btn-outline-primary"
+            [disabled]="runCurrentPage <= 1 || loadingRunAudits"
+            (click)="changeRunPage(runCurrentPage - 1)"
+          >
+            Previous
+          </button>
+
+          <button
+            class="btn btn-sm btn-outline-primary"
+            [disabled]="runCurrentPage >= runLastPage || loadingRunAudits"
+            (click)="changeRunPage(runCurrentPage + 1)"
+          >
+            Next
+          </button>
+        </div>
+
+      </div>-->
+
+
+      <div class="alert alert-danger" *ngIf="runAuditsError">
+        {{ runAuditsError }}
+        <button
+          class="btn btn-sm btn-outline-danger ms-2"
+          (click)="changeRunPage(runCurrentPage)"
+        >
+          Retry
+        </button>
+      </div>
+
+      <div class="text-center py-2" *ngIf="loadingRunAudits">
+        <div class="spinner-border spinner-border-sm text-primary"></div>
+        <span class="ms-2">Loading audit records...</span>
+      </div>
+
+      <div class="table-responsive" *ngIf="!runAuditsError">
+        <table class="table table-hover align-middle mb-0">
+          <thead>
+          <tr>
+            <th class="audit-date-column">Date &amp; Time</th>
+            <th class="audit-sku-column">SKU</th>
+            <th class="audit-sku-column">Field</th>
+            <th class="audit-val-column">Previous Value</th>
+            <th class="audit-val-column">New Value</th>
+            <th>Event Type</th>
+          </tr>
+          </thead>
+
+          <tbody>
+          <tr *ngFor="let audit of runAudits">
+            <td class="audit-date-column">
+              {{ audit.created_at | date:"dd MMM yyyy h:mm a" }}
+            </td>
+            <td class="audit-sku-column">
+              <a
+                [routerLink]="['/sku-audit']"
+                [queryParams]="{ sku: audit.sku }"
+                class="fw-semibold text-primary text-decoration-none"
+              >
+                {{ audit.sku }}
+              </a>
+            </td>
+            <td>{{ audit.field }}</td>
+            <td>{{ audit.old_value ?? '-' }}</td>
+            <td>{{ audit.new_value ?? '-' }}</td>
+            <td>{{ audit.event_type || '-' }}</td>
+          </tr>
+
+          <tr *ngIf="runAudits.length === 0 && runTotalRecords === 0">
+            <td colspan="6" class="text-center text-muted py-4">
+              No audit records found for this sync run.
+            </td>
+          </tr>
+          </tbody>
+        </table>
+      </div>
+
+        <!-- Pagination -->
+        <div
+          class="d-flex justify-content-end align-items-center gap-2 mt-3"
+          *ngIf="runTotalRecords > 0"
+        >
+          <small class="text-muted me-2">
+            Page {{ runCurrentPage }} of {{ runLastPage }}
+          </small>
+
+          <button
+            class="btn btn-sm btn-outline-primary"
+            [disabled]="runCurrentPage <= 1 || loadingRunAudits"
+            (click)="changeRunPage(runCurrentPage - 1)"
+          >
+            Previous
+          </button>
+
+          <button
+            class="btn btn-sm btn-outline-primary"
+            [disabled]="runCurrentPage >= runLastPage || loadingRunAudits"
+            (click)="changeRunPage(runCurrentPage + 1)"
+          >
+            Next
+          </button>
+        </div>
+
+
+
+    </div>
+  </div>
+
+</div>

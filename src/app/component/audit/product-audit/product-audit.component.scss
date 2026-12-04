@@ -1,0 +1,320 @@
+
+:host {
+  display: block;
+}
+
+$kale-green: #6bb742;
+$kale-blue: #47a2d9;
+
+/* Page */
+.container-fluid {
+  color: #343a40;
+}
+
+h2 {
+  font-weight: 600;
+  color: $kale-green;
+}
+
+.text-muted {
+  color: #6c757d !important;
+}
+
+/* All Cards */
+.card {
+  background: #fff !important;
+  color: #343a40;
+  border: 1px solid #e2e6ea;
+  border-radius: 10px;
+  overflow: hidden;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05) !important;
+  transition: box-shadow 0.2s ease;
+
+  &:hover {
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08) !important;
+  }
+}
+
+/* All Card Headers */
+.card-header {
+  display: flex;
+  align-items: center;
+  min-height: 58px;
+  padding: 1rem 1.25rem;
+  background: #f1f6f0 !important;
+  color: #343a40 !important;
+  border-bottom: 1px solid #dce8d7;
+
+  h5 {
+    margin: 0;
+    font-size: 1rem;
+    font-weight: 600;
+    color: #477f32 !important;
+  }
+}
+
+.card-body {
+  padding: 1.25rem;
+  background: #fff;
+  color: #343a40;
+}
+
+.card-footer {
+  padding: 1rem 1.25rem;
+  background: #f8f9fa !important;
+  color: #495057;
+  border-top: 1px solid #e9ecef;
+}
+
+/* Search Form */
+.form-label {
+  color: #495057;
+}
+
+.form-control {
+  min-height: 40px;
+  color: #343a40;
+  background: #fff;
+  border: 1px solid #ced4da;
+  border-radius: 6px;
+
+  &::placeholder {
+    color: #adb5bd;
+  }
+
+  &:focus {
+    color: #343a40;
+    background: #fff;
+    border-color: $kale-blue;
+    box-shadow: 0 0 0 0.15rem rgba(71, 162, 217, 0.2);
+  }
+
+  &:disabled {
+    background: #e9ecef;
+  }
+}
+
+/* Buttons */
+.btn {
+  border-radius: 6px;
+  white-space: nowrap;
+}
+
+/* Audit Table */
+.table-responsive {
+  width: 100%;
+}
+
+.table {
+  margin-bottom: 0;
+  font-size: 0.875rem;
+  color: #343a40;
+  background: #fff;
+
+  th {
+    white-space: nowrap;
+    font-weight: 600;
+    color: $kale-blue;
+    background: #f8f9fa !important;
+    padding: 0.9rem 0.75rem;
+    border-bottom-width: 1px;
+  }
+
+  td {
+    padding: 0.85rem 0.75rem;
+    vertical-align: middle;
+    color: inherit;
+    background: transparent;
+  }
+
+  tbody tr:last-child td {
+    border-bottom: none;
+  }
+}
+
+/* Product Information */
+.card-body .text-muted {
+  color: #6c757d !important;
+}
+
+/* Audit Value Changes */
+.old-value {
+  color: #dc3545;
+}
+
+.new-value {
+  color: #198754;
+  font-weight: 500;
+}
+
+/* Badges */
+.badge {
+  font-weight: 500;
+  padding: 0.45rem 0.65rem;
+}
+
+/* Loading */
+.spinner-border {
+  vertical-align: middle;
+}
+
+/* Error Message */
+.alert-danger {
+  border-radius: 8px;
+}
+
+/* Dark Mode */
+@media (prefers-color-scheme: dark) {
+
+  .container-fluid {
+    color: #e0e0e0;
+  }
+
+  h2 {
+    color: $kale-green;
+  }
+
+  .text-muted {
+    color: #aaa !important;
+  }
+
+  /* All Cards */
+  .card {
+    background: #1e1e1e !important;
+    color: #e0e0e0;
+    border-color: #383838;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.3) !important;
+
+    &:hover {
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.5) !important;
+    }
+  }
+
+  /* All Card Headers */
+  .card-header {
+    background: #263324 !important;
+    color: #e0e0e0 !important;
+    border-bottom-color: #3d5338;
+
+    h5 {
+      color: #8fd36a !important;
+    }
+  }
+
+  .card-body {
+    background: #1e1e1e;
+    color: #e0e0e0;
+  }
+
+  .card-footer {
+    background: #262626 !important;
+    color: #ccc;
+    border-top-color: #444;
+  }
+
+  /* Search Form */
+  .form-label {
+    color: #ccc;
+  }
+
+  .form-control {
+    color: #e0e0e0;
+    background: #262626;
+    border-color: #555;
+
+    &::placeholder {
+      color: #888;
+    }
+
+    &:focus {
+      color: #fff;
+      background: #262626;
+      border-color: $kale-blue;
+      box-shadow: 0 0 0 0.15rem rgba(71, 162, 217, 0.25);
+    }
+
+    &:disabled {
+      color: #999;
+      background: #333;
+      border-color: #444;
+    }
+  }
+
+  /* Audit Table */
+  .table {
+    color: #e0e0e0;
+    background: #1e1e1e;
+
+    th {
+      color: #68c2f2;
+      background: #262626 !important;
+      border-color: #444;
+    }
+
+    td {
+      color: #e0e0e0;
+      border-color: #383838;
+    }
+
+    tbody tr:hover td {
+      background: #292929;
+    }
+  }
+
+  /* Product Information */
+  .card-body .text-muted {
+    color: #aaa !important;
+  }
+
+  /* Audit Value Changes */
+  .old-value {
+    color: #ff8585;
+  }
+
+  .new-value {
+    color: #70d69a;
+  }
+
+  /* Error Message */
+  .alert-danger {
+    background: #3a2023;
+    color: #ffb3b8;
+    border-color: #71343a;
+  }
+
+  /* Loading */
+  .spinner-border {
+    color: $kale-green !important;
+  }
+}
+
+/* Responsive */
+@media (max-width: 768px) {
+
+  .card-body {
+    padding: 1rem;
+  }
+
+  .card-header {
+    padding: 0.85rem 1rem;
+  }
+
+  .card-footer {
+    padding: 0.85rem 1rem;
+    gap: 0.75rem;
+    flex-wrap: wrap;
+  }
+
+  h2 {
+    font-size: 1.4rem;
+  }
+
+  .table {
+    font-size: 0.8rem;
+
+    th,
+    td {
+      padding: 0.7rem 0.6rem;
+    }
+  }
+}

@@ -42,6 +42,20 @@ export const routes: Routes = [
             (m) => m.GeneralSettingsComponent
           ),
       },
+      {
+        path: 'sync-run',
+        loadComponent: () =>
+          import('./component/audit/audit-dashboard/audit-dashboard.component').then(
+            (m) => m.AuditDashboardComponent
+          ),
+      },
+      {
+        path: 'sku-audit',
+        loadComponent: () =>
+          import('./component/audit/product-audit/product-audit.component').then(
+            (m) => m.ProductAuditComponent
+          ),
+      },
     ],
   },
 
