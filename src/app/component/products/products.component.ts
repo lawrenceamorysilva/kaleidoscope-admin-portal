@@ -8,7 +8,7 @@ import { ProductService } from '../../services/product.service';
 import { FormsModule } from '@angular/forms';
 import { DatePipe } from '@angular/common';
 import { MatSort, MatSortModule } from '@angular/material/sort';
-import { ActivatedRoute } from '@angular/router';
+import {ActivatedRoute, RouterLink} from '@angular/router';
 
 @Component({
   selector: 'app-products',
@@ -21,6 +21,7 @@ import { ActivatedRoute } from '@angular/router';
     MatProgressSpinnerModule,
     FormsModule,
     MatSortModule,
+    RouterLink,
   ],
   templateUrl: './products.component.html',
   styleUrls: ['./products.component.scss'],

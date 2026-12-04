@@ -1,5 +1,5 @@
 
-import { Component, OnInit } from '@angular/core';
+import { Component, ElementRef, OnInit, ViewChild } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { ActivatedRoute } from '@angular/router';
@@ -19,7 +19,7 @@ export class ProductAuditComponent implements OnInit {
   product: any = null;
   audits: any[] = [];
 
-  currentPage = 1;
+  currentPage = 0;
   lastPage = 1;
   perPage = 20;
   totalRecords = 0;
@@ -28,10 +28,37 @@ export class ProductAuditComponent implements OnInit {
   searched = false;
   errorMessage = '';
 
+  private scrollObserver?: IntersectionObserver;
+
   constructor(
     private auditService: AuditService,
     private route: ActivatedRoute
   ) {}
+
+  @ViewChild('auditScrollTrigger')
+  set auditScrollTrigger(element: ElementRef<HTMLDivElement> | undefined) {
+    this.scrollObserver?.disconnect();
+    this.scrollObserver = undefined;
+
+    if (!element || typeof IntersectionObserver === 'undefined') {
+      return;
+    }
+
+    this.scrollObserver = new IntersectionObserver(
+      (entries) => {
+        if (entries.some(entry => entry.isIntersecting)) {
+          this.loadMoreAudits();
+        }
+      },
+      {
+        root: null,
+        rootMargin: '300px 0px',
+        threshold: 0,
+      }
+    );
+
+    this.scrollObserver.observe(element.nativeElement);
+  }
 
   ngOnInit(): void {
     this.route.queryParamMap.subscribe(params => {
@@ -52,11 +79,24 @@ export class ProductAuditComponent implements OnInit {
       return;
     }
 
-    this.currentPage = 1;
-    this.loadAudits(searchSku);
+    this.product = null;
+    this.audits = [];
+    this.currentPage = 0;
+    this.lastPage = 1;
+    this.totalRecords = 0;
+
+    this.loadAudits(searchSku, 1, false);
   }
 
-  loadAudits(sku: string, page: number = 1): void {
+  loadAudits(
+    sku: string,
+    page: number = 1,
+    append: boolean = false
+  ): void {
+    if (this.loading) {
+      return;
+    }
+
     this.loading = true;
     this.errorMessage = '';
     this.searched = true;
@@ -67,12 +107,18 @@ export class ProductAuditComponent implements OnInit {
       page
     ).subscribe({
       next: (response) => {
+        const pagination = response.audits || {};
+        const newRecords = pagination.data || [];
+
         this.product = response.product || null;
 
-        const pagination = response.audits || {};
+        if (append) {
+          this.audits = [...this.audits, ...newRecords];
+        } else {
+          this.audits = newRecords;
+        }
 
-        this.audits = pagination.data || [];
-        this.currentPage = pagination.current_page || 1;
+        this.currentPage = pagination.current_page || page;
         this.lastPage = pagination.last_page || 1;
         this.totalRecords = pagination.total || 0;
 
@@ -81,9 +127,13 @@ export class ProductAuditComponent implements OnInit {
       error: (error) => {
         console.error('Failed to load product audits:', error);
 
-        this.product = null;
-        this.audits = [];
-        this.totalRecords = 0;
+        if (!append) {
+          this.product = null;
+          this.audits = [];
+          this.totalRecords = 0;
+          this.currentPage = 0;
+          this.lastPage = 1;
+        }
 
         this.errorMessage =
           error.status === 404
@@ -95,24 +145,25 @@ export class ProductAuditComponent implements OnInit {
     });
   }
 
-  changePage(page: number): void {
+  loadMoreAudits(): void {
     if (
-      page < 1 ||
-      page > this.lastPage ||
+      !this.product ||
       this.loading ||
-      !this.product
+      this.currentPage >= this.lastPage
     ) {
       return;
     }
 
-    this.loadAudits(this.product.sku, page);
+    const nextPage = this.currentPage + 1;
+
+    this.loadAudits(this.product.sku, nextPage, true);
   }
 
   clearSearch(): void {
     this.sku = '';
     this.product = null;
     this.audits = [];
-    this.currentPage = 1;
+    this.currentPage = 0;
     this.lastPage = 1;
     this.totalRecords = 0;
     this.searched = false;

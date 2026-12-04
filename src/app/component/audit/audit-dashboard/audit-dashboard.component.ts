@@ -1,5 +1,5 @@
 
-import { Component, OnInit } from '@angular/core';
+import { Component, ElementRef, OnInit, ViewChild } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { RouterModule } from '@angular/router';
 import { AuditService } from '@app/services/audit.service';
@@ -26,11 +26,42 @@ export class AuditDashboardComponent implements OnInit {
   selectedRunId: number | null = null;
   runAudits: any[] = [];
   runDetails: any = null;
+
   runCurrentPage = 1;
   runLastPage = 1;
   runTotalRecords = 0;
+
   loadingRunAudits = false;
   runAuditsError = '';
+
+  private scrollObserver?: IntersectionObserver;
+
+  // Observe the element at the bottom of the audit table
+  @ViewChild('auditScrollTrigger')
+  set auditScrollTrigger(element: ElementRef<HTMLDivElement> | undefined) {
+
+    this.scrollObserver?.disconnect();
+    this.scrollObserver = undefined;
+
+    if (!element || typeof IntersectionObserver === 'undefined') {
+      return;
+    }
+
+    this.scrollObserver = new IntersectionObserver(
+      (entries) => {
+        if (entries.some(entry => entry.isIntersecting)) {
+          this.loadMoreRunAudits();
+        }
+      },
+      {
+        root: null,
+        rootMargin: '300px 0px',
+        threshold: 0,
+      }
+    );
+
+    this.scrollObserver.observe(element.nativeElement);
+  }
 
   constructor(private auditService: AuditService) {}
 
@@ -77,49 +108,26 @@ export class AuditDashboardComponent implements OnInit {
     return this.summary?.latest_sync || null;
   }
 
-  // Load audit records for a selected sync run
+  // Load the first page of audit records
   viewRun(runId: number): void {
     this.selectedRunId = runId;
+
     this.runAudits = [];
-    this.runAuditsError = '';
-    this.loadingRunAudits = true;
-
-
-    this.auditService.getRunAudits(runId).subscribe({
-      next: (response) => {
-        this.runDetails = response.sync_run;
-        this.runAudits = response.audits?.data || [];
-        this.runCurrentPage = response.audits?.current_page || 1;
-        this.runLastPage = response.audits?.last_page || 1;
-        this.runTotalRecords = response.audits?.total || 0;
-        this.loadingRunAudits = false;
-      },
-      error: (error) => {
-        console.error('Failed to load sync run audits:', error);
-        this.runAuditsError = 'Unable to load audit records for this sync run.';
-        this.loadingRunAudits = false;
-      },
-    });
-  }
-
-  // Return to sync history
-  backToSyncRuns(): void {
-    this.selectedRunId = null;
-    this.runAudits = [];
-    this.runAuditsError = '';
-    this.loadingRunAudits = false;
     this.runDetails = null;
-    this.runCurrentPage = 1;
+    this.runCurrentPage = 0;
     this.runLastPage = 1;
     this.runTotalRecords = 0;
+
+    this.runAuditsError = '';
+
+    this.loadRunAuditPage(1, false);
   }
 
-  // Navigate through the selected sync run's audit records
-  changeRunPage(page: number): void {
+  // Fetch an audit page
+  private loadRunAuditPage(page: number, append: boolean): void {
+
     if (
-      !this.selectedRunId ||
-      page < 1 ||
-      page > this.runLastPage ||
+      this.selectedRunId === null ||
       this.loadingRunAudits
     ) {
       return;
@@ -130,19 +138,79 @@ export class AuditDashboardComponent implements OnInit {
 
     this.auditService.getRunAudits(this.selectedRunId, 20, page).subscribe({
       next: (response) => {
+
+        const pagination = response.audits;
+        const newRecords = pagination?.data || [];
+
         this.runDetails = response.sync_run;
-        this.runAudits = response.audits?.data || [];
-        this.runCurrentPage = response.audits?.current_page || 1;
-        this.runLastPage = response.audits?.last_page || 1;
-        this.runTotalRecords = response.audits?.total || 0;
+
+        if (append) {
+          this.runAudits = [...this.runAudits, ...newRecords];
+        } else {
+          this.runAudits = newRecords;
+        }
+
+        this.runCurrentPage = pagination?.current_page || page;
+        this.runLastPage = pagination?.last_page || 1;
+        this.runTotalRecords = pagination?.total || 0;
+
         this.loadingRunAudits = false;
       },
       error: (error) => {
-        console.error('Failed to load sync run audit page:', error);
+        console.error('Failed to load sync run audits:', error);
+
         this.runAuditsError = 'Unable to load audit records for this sync run.';
         this.loadingRunAudits = false;
       },
     });
   }
 
+  // Load the next page when the bottom trigger becomes visible
+  loadMoreRunAudits(): void {
+
+    if (
+      this.selectedRunId === null ||
+      this.loadingRunAudits ||
+      this.runCurrentPage >= this.runLastPage
+    ) {
+      return;
+    }
+
+    const nextPage = this.runCurrentPage + 1;
+
+    this.loadRunAuditPage(nextPage, true);
+  }
+
+  // Retry a failed request
+  retryLoadRunAudits(): void {
+
+    if (this.loadingRunAudits) {
+      return;
+    }
+
+    if (this.runCurrentPage === 0) {
+      this.loadRunAuditPage(1, false);
+    } else {
+      this.loadMoreRunAudits();
+    }
+  }
+
+  // Return to sync history
+  backToSyncRuns(): void {
+
+    this.scrollObserver?.disconnect();
+    this.scrollObserver = undefined;
+
+    this.selectedRunId = null;
+
+    this.runAudits = [];
+    this.runAuditsError = '';
+    this.loadingRunAudits = false;
+
+    this.runDetails = null;
+
+    this.runCurrentPage = 1;
+    this.runLastPage = 1;
+    this.runTotalRecords = 0;
+  }
 }

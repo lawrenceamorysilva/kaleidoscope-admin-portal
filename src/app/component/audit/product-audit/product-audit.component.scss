@@ -59,13 +59,6 @@ h2 {
   color: #343a40;
 }
 
-.card-footer {
-  padding: 1rem 1.25rem;
-  background: #f8f9fa !important;
-  color: #495057;
-  border-top: 1px solid #e9ecef;
-}
-
 /* Search Form */
 .form-label {
   color: #495057;
@@ -153,6 +146,14 @@ h2 {
   padding: 0.45rem 0.65rem;
 }
 
+/* Infinite Scroll */
+.audit-scroll-trigger {
+  display: block;
+  width: 100%;
+  height: 1px;
+  pointer-events: none;
+}
+
 /* Loading */
 .spinner-border {
   vertical-align: middle;
@@ -204,12 +205,6 @@ h2 {
   .card-body {
     background: #1e1e1e;
     color: #e0e0e0;
-  }
-
-  .card-footer {
-    background: #262626 !important;
-    color: #ccc;
-    border-top-color: #444;
   }
 
   /* Search Form */
@@ -297,12 +292,6 @@ h2 {
 
   .card-header {
     padding: 0.85rem 1rem;
-  }
-
-  .card-footer {
-    padding: 0.85rem 1rem;
-    gap: 0.75rem;
-    flex-wrap: wrap;
   }
 
   h2 {
